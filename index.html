@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
+<title>Genius formula Version Excluesive</title>
+
+<style>
+:root{
+--bg:#020617;
+--card:#0f172a;
+--card2:#020617;
+--border:rgba(255,255,255,.12);
+--text:#f8fafc;
+--muted:#94a3b8;
+--player:#3b82f6;
+--banker:#ef4444;
+--tie:#22c55e;
+--gold1:#fde68a;
+--gold2:#eab308;
+--shadow:0 30px 70px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+background:#020617;
+color:var(--text);
+user-select:none;
+}
+.hidden{display:none}
+.page{padding:24px;max-width:620px;margin:auto}
+.card{
+background:linear-gradient(180deg,rgba(15,23,42,.96),rgba(2,6,23,.96));
+border-radius:22px;
+padding:20px;
+margin-bottom:20px;
+border:1px solid var(--border);
+box-shadow:var(--shadow);
+}
+h1{text-align:center;font-weight:900}
+h2{font-size:.8rem;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:6px}
+
+.expiry{
+text-align:center;
+font-size:.8rem;
+color:#facc15;
+margin-top:-6px;
+margin-bottom:14px;
+}
+
+/* LOGIN */
+.login-box{
+max-width:360px;
+margin:130px auto;
+background:linear-gradient(180deg,#020617,#0f172a);
+border-radius:28px;
+padding:26px;
+border:1px solid var(--border);
+box-shadow:0 40px 80px rgba(0,0,0,.8);
+}
+.login-box h1{color:var(--gold1)}
+.login-box input{
+width:100%;
+padding:12px;
+margin-bottom:12px;
+border-radius:14px;
+border:1px solid var(--border);
+background:#020617;
+color:var(--text);
+}
+.login-box button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:16px;
+font-weight:900;
+background:linear-gradient(135deg,var(--gold1),var(--gold2));
+cursor:pointer;
+}
+
+/* EXPIRED */
+.expired{
+max-width:420px;
+margin:160px auto;
+text-align:center;
+background:linear-gradient(180deg,#020617,#0f172a);
+border-radius:28px;
+padding:32px;
+border:1px solid var(--border);
+box-shadow:0 40px 80px rgba(0,0,0,.85);
+}
+.expired h1{color:#ef4444}
+.expired p{color:#94a3b8}
+
+/* UI */
+.counter{display:flex;gap:8px;font-weight:bold}
+.counter span{
+flex:1;
+background:rgba(255,255,255,.05);
+border:1px solid var(--border);
+padding:10px;
+border-radius:16px;
+text-align:center
+}
+.bead-road-container{
+overflow-x:auto;
+background:#020617;
+border-radius:16px;
+padding:14px;
+border:1px solid var(--border)
+}
+.bead-road-grid{
+display:grid;
+grid-template-rows:repeat(6,30px);
+grid-auto-flow:column;
+grid-auto-columns:30px;
+gap:4px;width:max-content
+}
+.bead-cell{
+width:30px;height:30px;
+display:flex;align-items:center;justify-content:center
+}
+.bead{
+width:24px;height:24px;border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+font-size:10px;font-weight:900;color:#fff
+}
+.bead.p{background:#2563eb}
+.bead.b{background:#dc2626}
+.bead.t{background:#16a34a}
+
+.controls{display:flex;gap:14px;margin-bottom:14px}
+.btn{
+flex:1;border:none;border-radius:20px;
+padding:16px;font-size:1.15rem;
+font-weight:900;color:#fff
+}
+.btn-p{background:#2563eb}
+.btn-b{background:#dc2626}
+.btn-t{background:#16a34a}
+.btn-u{background:#475569}
+.btn-c{background:#7f1d1d}
+
+.strategy-item{border-bottom:1px dashed var(--border);padding:12px 0}
+.strategy-item.best{
+border-left:4px solid var(--gold1);
+padding-left:14px;
+background:rgba(234,179,8,.08);
+border-radius:16px
+}
+.win-pct{font-size:1.35rem;font-weight:900;color:var(--gold1)}
+.advice{
+padding:5px 14px;border-radius:999px;
+font-weight:900;color:#fff
+}
+.advice-p{background:var(--player)}
+.advice-b{background:var(--banker)}
+.main-advice{
+font-size:3rem;color:var(--gold1);
+font-weight:900;text-align:center
+}
+</style>
+</head>
+
+<body>
+
+<div id="expiredBox" class="expired hidden">
+<h1>โปรแกรมหมดอายุ</h1>
+<p>หมดอายุวันที่ 31 มกราคม พ.ศ. 2569</p>
+</div>
+
+<div id="loginBox" class="login-box hidden">
+<h1>Login</h1>
+<input id="user" placeholder="User">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="doLogin()">เข้าสู่ระบบ</button>
+<div id="msg" style="text-align:center;color:#ef4444;margin-top:8px"></div>
+</div>
+
+<div id="app" class="hidden">
+<div class="page">
+
+<h1>Genius formula Version Excluesive</h1>
+<div class="expiry">วันหมดอายุ : 31 มกราคม พ.ศ. 2569</div>
+
+<div class="card counter">
+<span style="color:#3b82f6">P: <b id="cntP">0</b></span>
+<span style="color:#ef4444">B: <b id="cntB">0</b></span>
+<span style="color:#22c55e">T: <b id="cntT">0</b></span>
+<span>TOTAL: <b id="cntAll">0</b></span>
+</div>
+
+<div class="card">
+<h2>Bead Road</h2>
+<div class="bead-road-container">
+<div id="bead-road-grid" class="bead-road-grid"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>บันทึกผล</h2>
+<div class="controls">
+<button class="btn btn-p" onclick="addResult('P')">P</button>
+<button class="btn btn-b" onclick="addResult('B')">B</button>
+<button class="btn btn-t" onclick="addResult('T')">T</button>
+</div>
+<div class="controls">
+<button class="btn btn-u" onclick="undo()">Undo</button>
+<button class="btn btn-c" onclick="clearAll()">Clear</button>
+</div>
+</div>
+
+<div class="card">
+<h2>สูตรแนะนำ</h2>
+<div id="best-name" style="text-align:center;color:#94a3b8">รอข้อมูล...</div>
+<div id="best-pct" class="main-advice">0%</div>
+</div>
+
+<div class="card">
+<h2>กลยุทธ์ & DNA</h2>
+<div id="strategy-list"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+/* ===== EXPIRY ===== */
+const expiryDate = new Date(2026,0,31); // 31 มกราคม 2569
+const today = new Date(); 
+today.setHours(0,0,0,0);
+
+const expiredBox=document.getElementById('expiredBox');
+const loginBox=document.getElementById('loginBox');
+const app=document.getElementById('app');
+
+if(today>expiryDate){
+expiredBox.classList.remove('hidden');
+}else{
+loginBox.classList.remove('hidden');
+}
+
+/* ===== LOGIN ===== */
+const msg=document.getElementById('msg');
+const userInput=document.getElementById('user');
+const passInput=document.getElementById('pass');
+
+function doLogin(){
+if(userInput.value==='1234' && passInput.value==='1234'){
+loginBox.classList.add('hidden');
+app.classList.remove('hidden');
+updateUI();
+}else{
+msg.innerText='รหัสไม่ถูกต้อง';
+}
+}
+
+/* ===== LOGIC (คงเดิมทั้งหมด) ===== */
+let results=[];
+const strategies=[
+{name:"Follow (ตามเค้า)",logic:h=>h[h.length-1]||'NA'},
+{name:"Cut (ตัดเค้า)",logic:h=>h[h.length-1]==='P'?'B':h[h.length-1]==='B'?'P':'NA'},
+{name:"Ping-Pong (สลับ)",logic:h=>h[h.length-1]==='P'?'B':h[h.length-1]==='B'?'P':'NA'},
+{name:"Mirror-4 (ย้อนหลัง 4)",logic:h=>h.length>=4?h[h.length-4]:'NA'},
+{name:"Majority (เค้ามาก)",logic:h=>{
+let p=h.filter(x=>x==='P').length;
+let b=h.filter(x=>x==='B').length;
+return p>b?'P':b>p?'B':'NA';
+}},
+{name:"Last-2 Majority (สีมาก 2 ตาล่าสุด)",logic:h=>{
+if(h.length<2)return'NA';
+return h[h.length-1]===h[h.length-2]?h[h.length-1]:'NA';
+}}
+];
+
+strategies.push({
+name:"Triple Solid Follow (ตามเค้าแน่น 3 ตา)",
+logic:h=>{
+if(h.length<3)return'NA';
+let a=h[h.length-1],b=h[h.length-2],c=h[h.length-3];
+return a===b&&b===c?a:'NA';
+}
+});
+
+strategies.push({
+name:"Switch & Lock (สลับแล้วล็อก)",
+logic:h=>{
+if(h.length<3)return'NA';
+let a=h[h.length-3],b=h[h.length-2],c=h[h.length-1];
+if(a!==b&&b===c)return c;
+return'NA';
+}
+});
+
+function addResult(v){results.push(v);updateUI();}
+function undo(){results.pop();updateUI();}
+function clearAll(){if(confirm("ล้างข้อมูลทั้งหมด?")){results=[];updateUI();}}
+
+function calc(s){
+let win=0,tot=0,hist=[];
+for(let i=0;i<results.length;i++){
+if(results[i]==='T')continue;
+let sub=results.slice(0,i).filter(x=>x!=='T');
+let p=s.logic(sub);
+if(p!=='NA'){
+tot++;
+hist.push(p===results[i]?'✅':'❌');
+if(p===results[i])win++;
+}
+}
+return{pct:tot?Math.round(win/tot*100):0,dna:hist.slice(-20),next:s.logic(results.filter(x=>x!=='T'))};
+}
+
+function updateUI(){
+document.getElementById('bead-road-grid').innerHTML=
+results.map(r=>`<div class="bead-cell"><div class="bead ${r.toLowerCase()}">${r}</div></div>`).join('');
+
+cntP.innerText=results.filter(x=>x==='P').length;
+cntB.innerText=results.filter(x=>x==='B').length;
+cntT.innerText=results.filter(x=>x==='T').length;
+cntAll.innerText=results.length;
+
+let all=strategies.map(s=>({name:s.name,data:calc(s)}))
+.sort((a,b)=>b.data.pct-a.data.pct);
+
+document.getElementById('strategy-list').innerHTML=
+all.map((x,i)=>`
+<div class="strategy-item ${i===0&&x.data.pct>0?'best':''}">
+<div style="display:flex;justify-content:space-between">
+<b>${x.name}</b>
+<div>
+<span class="win-pct">${x.data.pct}%</span>
+<span class="advice advice-${x.data.next.toLowerCase()}">${x.data.next}</span>
+</div>
+</div>
+<div>${x.data.dna.join(' ')}</div>
+</div>
+`).join('');
+
+document.getElementById('best-name').innerText=
+all[0].data.pct>0?`แนะนำ: ${all[0].name}`:'รอผลถัดไป';
+document.getElementById('best-pct').innerText=all[0].data.pct+'%';
+}
+</script>
+
+</body>
+</html>
